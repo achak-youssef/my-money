@@ -79,6 +79,10 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
     </div>
   </div>
   <div class="card"><strong>Spending budget</strong><div class="bar"><i id="bbar" style="width:0"></i></div><div class="mute" id="btext"></div></div>
+  <h2>My money</h2>
+  <div class="card"><div id="accounts"></div><button class="link" type="button" id="addacc">+ Add account</button></div>
+  <h2>Monthly bills</h2>
+  <div class="card"><div class="mute" id="billsum"></div><div id="bills"></div><button class="link" type="button" id="addbill">+ Add bill</button></div>
   <h2>Where it went</h2>
   <div class="card" id="cats"></div>
 </section>
@@ -144,6 +148,19 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
   </form>
 </div>
 
+<div class="sheet" id="isheet" hidden>
+  <form id="iform">
+    <strong id="ititle"></strong>
+    <label for="iname">Name</label><input id="iname" maxlength="60" autocomplete="off">
+    <label for="iamount">Amount</label><input id="iamount" inputmode="decimal" autocomplete="off">
+    <div id="icatbox"><label for="icat">Category</label><select id="icat"></select></div>
+    <div class="mute danger" id="ierr" role="alert"></div>
+    <button class="primary">Save</button>
+    <button type="button" class="link danger" id="idel">Delete</button>
+    <button type="button" class="link" id="icancel">Cancel</button>
+  </form>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
 const CATS={expense:[['Food','🍔'],['Groceries','🛒'],['Transport','🚕'],['Home','🏠'],['Bills','💡'],['Shopping','🛍️'],['Health','💊'],['Fun','🎉'],['Subscriptions','🔁'],['Family','👪'],['Travel','✈️'],['Other','📦']],
@@ -187,12 +204,71 @@ function render(){
     i.style.width=v/spent*100+'%';bar.append(i);mid.append(bar);
     d.append(el('span','ico',(CATS.expense.find(x=>x[0]===c)||[0,'📦'])[1]),mid,el('span','amt',money(v)));return d;
   }),'No spending logged this month. Tap + to add your first one.');
+  renderMine();
   fill('list',byDate(rows).map(entry),'Nothing logged this month.');
   const total=sum(savings);$('total').textContent=money(total);
   $('gbar').style.width=cfg.goal?Math.max(0,Math.min(100,total/cfg.goal*100))+'%':'0';
   $('gtext').textContent=!cfg.goal?'Set a savings goal in Settings.':total>=cfg.goal?`Goal of ${money(cfg.goal)} reached 🎉`:`${money(cfg.goal-total)} to go to reach ${money(cfg.goal)}`;
   fill('slist',byDate(savings).map(entry),'No savings yet. Tap + and choose Savings.');
 }
+
+let accounts=[], bills=[], item=null;
+const billId=b=>`bill-${b.id}-${month}`;
+function renderMine(){
+  const acc=[...accounts].sort((a,b)=>a.at-b.at), have=sum(acc);
+  const lines=acc.map(a=>{const r=el('button','row');r.type='button';r.append(el('span','ico','💳'),el('span',null,a.name),el('span','amt',money(a.amount)));r.onclick=()=>openItem('account',a);return r});
+  if(acc.length){const t=el('div','row');t.append(el('span','ico',''),el('span',null,'Total'),el('span','amt',money(have)));lines.push(t)}
+  fill('accounts',lines,'No accounts yet.');
+  let unpaid=0;
+  const list=[...bills].sort((a,b)=>b.amount-a.amount).map(b=>{
+    const row=el('div','row'),name=el('button');name.type='button';name.style.cssText='flex:1;min-width:0;text-align:left';
+    name.append(b.name);name.onclick=()=>openItem('bill',b);
+    const used=sum(rows.filter(r=>r.type==='expense'&&r.cat===b.cat)),paid=rows.some(r=>r.id===billId(b));
+    let right;
+    if(b.spread){unpaid+=Math.max(0,b.amount-used);name.append(el('small','mute',` ${money(used)} spent so far`));name.style.display='grid';right=el('span','amt',money(b.amount))}
+    else{if(!paid)unpaid+=b.amount;name.style.display='grid';name.append(el('small','mute',money(b.amount)));
+      right=el('button',paid?'plus':'amt',paid?'Paid ✓':'Pay');right.type='button';right.disabled=paid;right.onclick=()=>pay(b,right)}
+    row.append(el('span','ico',(CATS.expense.find(c=>c[0]===b.cat)||[0,'📦'])[1]),name,right);return row;
+  });
+  fill('bills',list,'No bills yet.');
+  $('billsum').textContent=bills.length?`Still to pay: ${money(unpaid)}`+(accounts.length?` · Left after bills: ${money(have-unpaid)}`:''):'';
+}
+// The oldest account is the one daily entries move money in and out of.
+const effect=r=>!r?0:r.type==='income'?r.amount:-r.amount;
+async function moveMain(before,after){
+  const main=[...accounts].sort((a,b)=>a.at-b.at)[0];
+  if(!main||(before||after).at<=main.at)return;
+  const d=effect(after)-effect(before);
+  if(d){const {id,...data}=main;await col.doc(id).set({...data,amount:data.amount+d})}
+}
+async function pay(b,btn){
+  btn.disabled=true;
+  const date=month===today().slice(0,7)?today():month+'-01';
+  const data={type:'expense',cat:b.cat,amount:b.amount,note:b.name,date,month,at:Date.now()};
+  try{await col.doc(billId(b)).set(data);await moveMain(null,data)}catch(e){note(fail(e));btn.disabled=false}
+}
+function openItem(kind,x){
+  item={kind,x,sure:false};
+  $('ititle').textContent=(x?'Edit ':'New ')+kind;
+  $('iname').value=x?x.name:'';$('iamount').value=x?x.amount/100:'';
+  $('icatbox').hidden=kind!=='bill';$('icat').value=x?.cat||'Bills';
+  $('idel').hidden=!x;$('idel').textContent='Delete';$('ierr').textContent='';$('isheet').hidden=false;
+}
+$('icat').replaceChildren(...CATS.expense.map(c=>el('option',null,c[0])));
+$('addacc').onclick=()=>col&&openItem('account');$('addbill').onclick=()=>col&&openItem('bill');
+$('icancel').onclick=()=>$('isheet').hidden=true;
+$('iform').onsubmit=async ev=>{
+  ev.preventDefault();
+  const name=$('iname').value.trim(),raw=$('iamount').value.trim(),a=/^0([.,]0+)?$/.test(raw)?0:parse(raw)||NaN;
+  if(!name||Number.isNaN(a)){$('ierr').textContent='Enter a name and an amount';return}
+  const {kind,x}=item,data={type:kind,name,amount:a,at:x?.at||Date.now()};
+  if(kind==='bill'){data.cat=$('icat').value;data.spread=!!x?.spread}
+  try{await (x?col.doc(x.id):col.doc()).set(data);$('isheet').hidden=true}catch(e){$('ierr').textContent=fail(e)}
+};
+$('idel').onclick=async()=>{
+  if(!item.sure){item.sure=true;$('idel').textContent='Tap again to delete';return}
+  try{await col.doc(item.x.id).delete();$('isheet').hidden=true}catch(e){$('ierr').textContent=fail(e)}
+};
 
 function paintSheet(){
   const t=draft.type;
@@ -226,13 +302,15 @@ $('form').onsubmit=async ev=>{
   $('save').disabled=true;
   const data={type:draft.type,cat:draft.cat,amount:draft.type==='saving'?a*draft.dir:a,note:$('note').value.trim(),date,month:date.slice(0,7),at:draft.at||Date.now()};
   try{
-    await (draft.id?col.doc(draft.id):col.doc()).set(data);
+    const before=draft.id&&[...rows,...savings].find(r=>r.id===draft.id);
+    await (draft.id?col.doc(draft.id):col.doc()).set(data);await moveMain(before,data);
     closeSheet();if(data.month!==month){month=data.month;watchMonth()}
   }catch(e){$('err').textContent=fail(e);$('save').disabled=false}
 };
 $('del').onclick=async()=>{
   if(!confirmDel){confirmDel=true;paintSheet();return}
-  try{await col.doc(draft.id).delete();closeSheet()}catch(e){$('err').textContent=fail(e)}
+  const before=[...rows,...savings].find(r=>r.id===draft.id);
+  try{await col.doc(draft.id).delete();await moveMain(before,null);closeSheet()}catch(e){$('err').textContent=fail(e)}
 };
 
 $('settings').onsubmit=async ev=>{
@@ -287,7 +365,7 @@ $('backup').onclick=async()=>{
 $('restore').onchange=async()=>{
   try{
     const data=JSON.parse(await $('restore').files[0].text());
-    const ok=([id,d])=>id==='settings'?!!d?.cur:['expense','income','saving'].includes(d?.type)&&Number.isFinite(d.amount)&&/^\d{4}-\d{2}-\d{2}$/.test(d.date);
+    const ok=([id,d])=>id==='settings'?!!d?.cur:Number.isFinite(d?.amount)&&(['account','bill'].includes(d.type)?typeof d.name==='string':['expense','income','saving'].includes(d.type)&&/^\d{4}-\d{2}-\d{2}$/.test(d.date));
     if(!Object.entries(data).every(ok))throw 0;
     commit({...store,...data});$('bmsg').textContent='Backup restored.';
   }catch(e){$('bmsg').textContent='That file is not a My Money backup.'}
@@ -301,6 +379,8 @@ try{
     $('ssave').disabled=false;render();
   });
   col.where('type','==','saving').limit().onSnapshot(s=>{savings=docs(s);render()});
+  col.where('type','==','account').limit().onSnapshot(s=>{accounts=docs(s);render()});
+  col.where('type','==','bill').limit().onSnapshot(s=>{bills=docs(s);render()});
   watchMonth();note('');
   navigator.storage?.persist?.();
 }catch(e){note('This browser is blocking storage. Turn off Private Browsing and reopen.')}
