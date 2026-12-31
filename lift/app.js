@@ -13,7 +13,7 @@ function render(){
   const ci=mode==='ready'&&checkinInfo();if(ci&&ci.due){const sb=document.querySelector('.tabs [data-tab=strategy]');sb.insertAdjacentHTML('beforeend','<span class="dotb"></span>')}
   if(mode==='loading'){$('#view').innerHTML='<div class="wrap"><div class="top"><span class="date">'+esc(fmtLong(today()))+'</span></div><h1>Loading…</h1><div class="loading"><div class="spin"></div>Opening your log</div></div>';return}
   $('#view').innerHTML='<div class="wrap">'+(ALONE&&backupDue()?'<div class="card" style="margin:0 0 10px;display:flex;gap:10px;align-items:center"><span class="small" style="flex:1">'+(pget('lastBackup')?'Your last backup is over a week old.':'You have no backup yet.')+'</span><button class="btn flat" data-act="backup">Back up</button></div>':'')+(offlineNote?'<div class="note" style="margin:0 0 8px;color:var(--ink)">Your synced log hasn’t loaded, so older days are missing here for now. Anything you add is kept and merged in when it does.</div>':'')+VIEW[tab]()+'</div>';
-  tick();
+  tick();settleView();
 }
 ACT.add=()=>{if(!ready())return;sheet(addSheet)};
 function addSheet(){const q=(a,i,l,x='')=>`<button data-act="${a}" ${x}>${ICON[i]}${l}</button>`;
@@ -93,14 +93,14 @@ VIEW.more=function(){
   const photos=Object.keys(S.days).sort().reverse().flatMap(k=>(S.days[k].photos||[]).map(p=>({...p,k}))).slice(0,12);
   return`<div class="top"><button class="ghost" style="padding:0" data-act="goTab" data-v="dash">‹ Dashboard</button>${syncBtn()}</div><h1>More</h1>
   <div class="list">
-   <button class="li nt" data-act="people"><span class="t">People</span><span class="k small mute">›</span><span class="s">${esc(ME.name)}’s log is open · ${esc(syncText())}</span></button>
-   <button class="li nt" data-act="backup"><span class="t">Backup and restore</span><span class="k small mute">›</span><span class="s">${pget('lastBackup')?'Last backup '+esc(fmtDay(dk(pget('lastBackup')))):'No backup made yet'}</span></button>
-   ${ALONE?`<button class="li nt" data-act="aiSetup"><span class="t">Photo recognition</span><span class="k small mute">›</span><span class="s">${ai==='ok'?'On':'Off. Uses a free Google key'}</span></button>`:''}
-   <button class="li nt" data-act="progSetup"><span class="t">Nutrition program</span><span class="k small mute">›</span><span class="s">${S.prog?esc({coached:'Coached',collab:'Collaborative',manual:'Manual'}[S.prog.style])+' · '+fmt(baseTargets().kcal)+' kcal':'Not set up'}</span></button>
-   <button class="li nt" data-act="progGen"><span class="t">Training program</span><span class="k small mute">›</span><span class="s">${S.tprog?esc(S.tprog.name):'Not built yet'}</span></button>
-   <button class="li nt" data-act="gyms"><span class="t">Gyms & equipment</span><span class="k small mute">›</span><span class="s">Now at ${esc(gym().name)}</span></button>
-   <button class="li nt" data-act="recipes"><span class="t">Recipes</span><span class="k small mute">›</span><span class="s">${S.recipes.length} saved</span></button>
-   <button class="li nt" data-act="habits"><span class="t">Habits</span><span class="k small mute">›</span><span class="s">${S.habits.length} tracked</span></button>
+   <button class="li" data-act="people"><span class="th tile" style="--tc:#0a7aff">${ICON.people}</span><span class="t">People</span><span class="k chev" aria-hidden="true"></span><span class="s">${esc(ME.name)}’s log is open · ${esc(syncText())}</span></button>
+   <button class="li" data-act="backup"><span class="th tile" style="--tc:#1f9d55">${ICON.save}</span><span class="t">Backup and restore</span><span class="k chev" aria-hidden="true"></span><span class="s">${pget('lastBackup')?'Last backup '+esc(fmtDay(dk(pget('lastBackup')))):'No backup made yet'}</span></button>
+   ${ALONE?`<button class="li" data-act="aiSetup"><span class="th tile" style="--tc:#5856d6">${ICON.cam}</span><span class="t">Photo recognition</span><span class="k chev" aria-hidden="true"></span><span class="s">${ai==='ok'?'On':'Off. Uses a free Google key'}</span></button>`:''}
+   <button class="li" data-act="progSetup"><span class="th tile" style="--tc:#e0533d">${ICON.target}</span><span class="t">Nutrition program</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.prog?esc({coached:'Coached',collab:'Collaborative',manual:'Manual'}[S.prog.style])+' · '+fmt(baseTargets().kcal)+' kcal':'Not set up'}</span></button>
+   <button class="li" data-act="progGen"><span class="th tile" style="--tc:#0a7aff">${ICON.db}</span><span class="t">Training program</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.tprog?esc(S.tprog.name):'Not built yet'}</span></button>
+   <button class="li" data-act="gyms"><span class="th tile" style="--tc:#d97706">${ICON.pin}</span><span class="t">Gyms & equipment</span><span class="k chev" aria-hidden="true"></span><span class="s">Now at ${esc(gym().name)}</span></button>
+   <button class="li" data-act="recipes"><span class="th tile" style="--tc:#0a96a8">${ICON.book}</span><span class="t">Recipes</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.recipes.length} saved</span></button>
+   <button class="li" data-act="habits"><span class="th tile" style="--tc:#1f9d55">${ICON.check}</span><span class="t">Habits</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.habits.length} tracked</span></button>
   </div>
   <h2>Body measurements<small><button class="ghost" style="min-height:30px" data-act="logMetrics">Log</button></small></h2>
   ${METRICS.some(([k])=>lastM(k).length)?`<div class="list">${METRICS.filter(([k])=>lastM(k).length).map(([k,n,u])=>{const s=lastM(k),l=s[s.length-1],f=s[0];return`<div class="li nt"><span class="t">${n}</span><span class="k num">${r1(l.v)}<small> ${u}</small></span><span class="s">${s.length>1?(l.v-f.v>=0?'+':'')+r1(l.v-f.v)+' '+u+' since '+esc(fmtDay(f.d)):esc(fmtDay(l.d))}</span></div>`}).join('')}</div>`:'<div class="empty">Log your waist, arms or body fat every few weeks to see changes the scale misses.</div>'}
@@ -150,12 +150,6 @@ document.addEventListener('keydown',e=>{
   if(id==='wIn'&&sheetOpen()){e.preventDefault();ACT.wSave()}
 });
 
-/* swipe a sheet down by its top edge */
-{const p=$('#panel');let y0=null,dy=0;
-p.addEventListener('touchstart',e=>{y0=p.scrollTop<=0&&e.target.closest('.grab,.shead')&&!e.target.closest('button,input')?e.touches[0].clientY:null;dy=0},{passive:true});
-p.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transform=`translateY(${dy}px)`;if(dy>4&&e.cancelable)e.preventDefault()},{passive:false});
-const end=()=>{if(y0==null)return;y0=null;p.style.transform='';if(dy>90)ACT.close()};
-p.addEventListener('touchend',end);p.addEventListener('touchcancel',end)}
 /* a home-screen app stays open for days: roll over to the new day */
 let lastToday=today();
 const rollover=()=>{const t=today();if(t===lastToday)return;if(day===lastToday)day=t;lastToday=t;if(!sheetOpen())refresh();else pending=true};

@@ -73,13 +73,13 @@ function popSheet(){SH.pop();if(SH.length)drawSheet();else closeSheet()}
 function drawSheet(keepFocus){
   const fn=SH[SH.length-1];if(!fn)return;
   const p=$('#panel'),a=document.activeElement,fid=keepFocus&&a&&a.id&&p.contains(a)?a.id:null,fv=fid?a.value:null,st=p.scrollTop,was=sheetOpen();
-  p.innerHTML='<div class="grab"></div>'+fn();$('#sheet').hidden=false;p.classList.toggle('in',!was);
+  p.innerHTML='<div class="grab"></div>'+fn();$('#sheet').hidden=false;if(!was)sheetIn();
   p.scrollTop=keepFocus?st:0;
   if(typeof tick==='function')tick();
   if(fid){const el=document.getElementById(fid);if(el){el.value=fv;el.focus({preventScroll:true})}}
 }
 const closeHooks=[];
-function closeSheet(){$('#sheet').hidden=true;$('#panel').innerHTML='';SH.length=0;for(const h of closeHooks)try{h()}catch(e){}if(pending)refresh()}
+function closeSheet(){if(sheetOpen())sheetOut();$('#sheet').hidden=true;$('#panel').innerHTML='';SH.length=0;for(const h of closeHooks)try{h()}catch(e){}if(pending)refresh()}
 const sheetOpen=()=>!$('#sheet').hidden;
 const back=(label='Back')=>SH.length>1?`<button class="ghost" data-act="pop">‹ ${esc(label)}</button>`:'';
 const shead=(title,extra='')=>`<div class="shead">${SH.length>1?'<button class="icon-btn" data-act="pop" aria-label="Back">‹</button>':''}<h3>${esc(title)}</h3>${extra}<button class="icon-btn" data-act="close" aria-label="Close">✕</button></div>`;
@@ -104,6 +104,14 @@ const ICON={
  copy:'<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
  swap:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4l-3 3 3 3M4 7h13M17 20l3-3-3-3M20 17H7"/></svg>',
  chat:'<svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
+ sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
+ rise:'<svg class="i" viewBox="0 0 24 24"><path d="M7 16a5 5 0 0 1 10 0M3 16h1M20 16h1M12 6v3M5.6 9.6L7 11M18.4 9.6L17 11M3 20h18"/></svg>',
+ moon:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
+ apple:'<svg class="i" viewBox="0 0 24 24"><path d="M12 8c-2-2-7-1.500-7 4.500 0 4.500 3 8.500 5 8.500 1 0 1.300-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8.500 0-6-5-6.500-7-4.500zM12 8c0-2 1-4 3-5"/></svg>',
+ people:'<svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M3 20c0-3.500 2.700-6 6-6s6 2.500 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.300c2.100.7 3.500 2.800 3.500 5.700"/></svg>',
+ save:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3v11M8 10l4 4 4-4M4 17v3h16v-3"/></svg>',
+ check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
+ target:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>',
  gear:'<svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>',
  pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>'
 };
@@ -118,4 +126,6 @@ function spark(vals,{w=160,h=46,stroke='var(--blue)',fill=true}={}){
 const gearBtn=`<button class="icon-btn" data-act="goMore" aria-label="More and settings">${ICON.gear}</button>`;
 const topBar=(label,right='')=>`<div class="top"><span class="date">${esc(label)}</span>${syncBtn()}${right}${gearBtn}</div>`;
 const todayPill=()=>day!==today()?'<button class="pill blue" style="min-height:36px;margin-bottom:10px" data-act="toToday">Back to today</button>':'';
-const syncBtn=()=>`<button class="sync${saveFail?' bad':''}" id="syncTxt" data-act="people">${ME?esc(ME.name+' · '+syncText()):''}</button>`;
+const syncBtn=()=>`<button class="sync${saveFail?' bad':''}" id="syncTxt" data-act="people">${ME?esc(syncLine()):''}</button>`;
+/* on its own the app saves instantly, so it only speaks up when something is wrong */
+const syncLine=()=>ALONE&&!saveFail?ME.name:ME.name+' · '+syncText();

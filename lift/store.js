@@ -146,7 +146,7 @@ function syncText(){
   const n=Object.values(REC).filter(r=>r.dirty).length;
   return live&&!pushFail?(n?'Saving…':'Synced'):n?'Not saved yet, stay open':'Connecting…';
 }
-function setSync(){const el=$('#syncTxt');if(el){el.textContent=ME?ME.name+' · '+syncText():'';el.classList.toggle('bad',saveFail)}}
+function setSync(){const el=$('#syncTxt');if(el){el.textContent=ME?syncLine():'';el.classList.toggle('bad',saveFail)}}
 
 /* ----- people ----- */
 function openPerson(p){

@@ -132,7 +132,7 @@ let CD=null,CR=null,HAVE=[],IDEAS=null;                // day shown, recipe open
 const cookedOn=k=>new Set(getDay(k).meals.map(m=>m.ck).filter(Boolean));
 function cookCard(k){
   const plan=planFor(k),done=cookedOn(k),rows=SLOTS.map(([s,l])=>{const d=DISH[plan[s]];if(!d)return`<div class="li nt"><span class="t mute">${l}</span><span class="s">Nothing fits your filters</span></div>`;const z=sized(d,s,k);
-    return`<button class="li nt" data-act="cookOpen" data-id="${d.id}" data-s="${s}" data-k="${k}"><span class="t">${done.has(d.id)?'✓ ':''}${esc(d.name)}</span><span class="k num">${fmt(z.t.kcal)}<small> kcal</small></span><span class="s">${l} · ${d.min} min · ${r0(z.t.p)} g protein</span></button>`}).join('');
+    return`<button class="li" data-act="cookOpen" data-id="${d.id}" data-s="${s}" data-k="${k}"><span class="th${done.has(d.id)?' tile" style="--tc:#1f9d55':''}">${done.has(d.id)?'<span class="sr">Eaten: ✓</span>'+ICON.check:ICON[{b:'rise',l:'sun',d:'moon',s:'apple'}[s]]}</span><span class="t">${esc(d.name)}</span><span class="k num">${fmt(z.t.kcal)}<small> kcal</small></span><span class="s">${l} · ${d.min} min · ${r0(z.t.p)} g protein</span></button>`}).join('');
   return`<h2>What to cook<small>${seg('cookDay',[['0','Today'],['1','Tomorrow']],k===today()?'0':'1')}</small></h2>
   <div class="list" id="cookList">${rows}</div>
   <div class="grid2" style="margin-top:10px;gap:8px"><button class="btn" data-act="cookHave">Use what I have</button><button class="btn" data-act="cookShop">Shopping list</button></div>
