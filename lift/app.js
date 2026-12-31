@@ -101,6 +101,7 @@ VIEW.more=function(){
    <button class="li" data-act="gyms"><span class="th tile" style="--tc:#d97706">${ICON.pin}</span><span class="t">Gyms & equipment</span><span class="k chev" aria-hidden="true"></span><span class="s">Now at ${esc(gym().name)}</span></button>
    <button class="li" data-act="recipes"><span class="th tile" style="--tc:#0a96a8">${ICON.book}</span><span class="t">Recipes</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.recipes.length} saved</span></button>
    <button class="li" data-act="habits"><span class="th tile" style="--tc:#1f9d55">${ICON.check}</span><span class="t">Habits</span><span class="k chev" aria-hidden="true"></span><span class="s">${S.habits.length} tracked</span></button>
+   <button class="li" data-act="credits"><span class="th tile" style="--tc:#8a6d3b">${ICON.cam}</span><span class="t">Photo credits</span><span class="k chev" aria-hidden="true"></span><span class="s">Who took the food photos</span></button>
   </div>
   <h2>Body measurements<small><button class="ghost" style="min-height:30px" data-act="logMetrics">Log</button></small></h2>
   ${METRICS.some(([k])=>lastM(k).length)?`<div class="list">${METRICS.filter(([k])=>lastM(k).length).map(([k,n,u])=>{const s=lastM(k),l=s[s.length-1],f=s[0];return`<div class="li nt"><span class="t">${n}</span><span class="k num">${r1(l.v)}<small> ${u}</small></span><span class="s">${s.length>1?(l.v-f.v>=0?'+':'')+r1(l.v-f.v)+' '+u+' since '+esc(fmtDay(f.d)):esc(fmtDay(l.d))}</span></div>`}).join('')}</div>`:'<div class="empty">Log your waist, arms or body fat every few weeks to see changes the scale misses.</div>'}
@@ -112,6 +113,8 @@ VIEW.more=function(){
   <div class="card"><div class="grid2"><div><label for="setWater">Water goal (250 ml glasses)</label><input id="setWater" type="number" inputmode="numeric" value="${r0(S.goals.water||8)}"></div><div><label for="setRest">Rest timer (seconds)</label><input id="setRest" type="number" inputmode="numeric" value="${r0(restLen)}"></div></div><button class="btn flat" style="margin-top:10px" data-act="saveSettings">Save settings</button></div>
   <div class="note">${ALONE?esc(ME.name)+'’s log lives on this phone and works offline. Deleting the app icon deletes it, so save a backup file every week.':'Everything is saved to your Claude account as you type. If the top of the screen says “Not saved yet”, keep the app open until it changes.'}</div>`;
 };
+ACT.credits=()=>sheet(()=>`<h2>Photo credits</h2><p class="mute">Food photos from Wikimedia Commons, cropped and resized. Some show a very similar dish, so yours may look a little different.</p><div class="list">${Object.entries(CREDITS).map(([k,[t,by,lic,u]])=>{const n=k.startsWith('i_')?(ING[k.slice(2)]||[k])[0]:(DISH[k]||{name:k}).name;
+  return `<a class="li dish" target="_blank" rel="noopener" href="${/^https:\/\//.test(u)?esc(u):'#'}"><span class="dimg"><img src="p/${esc(k)}.jpg" alt="" loading="lazy"></span><span class="t">${esc(n)}</span><span class="k chev" aria-hidden="true"></span><span class="s">${esc(t)} · ${esc(by)} · ${esc(lic)}</span></a>`}).join('')}</div>`);
 ACT.saveSettings=()=>{const wg=+$('#setWater').value,rs=+$('#setRest').value;if(!Number.isInteger(wg)||wg<1||wg>20){toast('Water goal: whole glasses, from 1 to 20');return}if(!(rs>=15&&rs<=600)){toast('Rest timer: from 15 to 600 seconds');return}
   S.goals.water=wg;restLen=Math.round(rs);pset('rest',restLen);persist('settings');toast('Saved');render()};
 ACT.logMetrics=()=>{const m=getDay(day).metrics;sheet(()=>`${shead('Measurements')}<div class="small mute" style="margin-bottom:8px">${esc(fmtDay(day))}. Leave blank what you didn’t measure.</div><div class="grid2">${METRICS.map(([k,n,u])=>`<div><label for="mt${k}">${n} (${u})</label><input id="mt${k}" type="number" inputmode="decimal" step="0.1" value="${m[k]!=null?esc(m[k]):''}"></div>`).join('')}</div><div class="act"><button class="pri" data-act="mtSave">Save</button></div>`)};
@@ -158,7 +161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover(
 /* ----- boot ----- */
 async function start(h){
   await bootLocal();PEOPLE=LS.get('lf2.people')||PEOPLE;
-  if(ALONE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const t0=Date.now(),had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(ALONE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const t0=Date.now(),had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active&&r.active.postMessage('pics'),2500)).catch(()=>{});
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<15000&&!sheetOpen()&&!draft)location.reload()})}   // new version: use it right away unless something is open
   
   if(ALONE&&navigator.standalone===false&&!PEOPLE.list.length&&!LS.get('lf2.tabok')){GATE='install';render();return}

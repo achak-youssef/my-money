@@ -276,6 +276,25 @@ label.check{min-height:44px;cursor:pointer}
 .empty{border:0;background:light-dark(rgba(120,130,150,.09),rgba(120,120,128,.16));border-radius:22px}
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){.tabs,#toast,.wbar,.platebar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}#nbar::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){:root{--mute:light-dark(#3c3c43,#d6d6dc);--line:light-dark(rgba(0,0,0,.4),rgba(255,255,255,.45))}.card,.list,.tabs{border:1px solid var(--line)}}
+/* food pictures */
+a.li{color:inherit;text-decoration:none}
+.li.dish{grid-template-columns:76px minmax(0,1fr) auto;padding:10px 14px 10px 10px;gap:3px 13px}.li.dish+.li.dish::before{left:99px}
+.dimg{grid-row:span 2;position:relative;width:76px;height:76px;border-radius:18px;overflow:hidden;background:var(--card2)}.dimg img{width:100%;height:100%;object-fit:cover;display:block}
+.li.dish .t{align-self:end}.li.dish .s{align-self:start}.li.dish .t small{display:block;font-size:12.5px;font-weight:600;color:var(--blue);margin-bottom:1px}
+.eaten{position:absolute;inset:0;background:rgba(20,120,60,.62);color:#fff;display:grid;place-items:center}.eaten svg.i{width:34px;height:34px;stroke-width:3}
+.dhero{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:26px;display:block;background:var(--card2)}
+.dsub{margin:12px 4px 0;font-size:16px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;background:var(--card);border-radius:20px;padding:12px 4px;text-align:center}.facts b{display:block;font-size:17px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.facts span{font-size:12.5px;color:var(--mute)}
+.igrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ing{display:flex;flex-direction:column;justify-content:flex-start;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:0 0 9px;overflow:hidden;line-height:1.2}
+.ing img,.noimg{width:100%;aspect-ratio:1.15;object-fit:cover;display:block;background:var(--card2);margin-bottom:7px}.noimg{display:grid;place-items:center;color:var(--mute)}
+.ing b,.ing>span:not(.noimg){display:block;padding:0 9px;font-size:13px;overflow-wrap:anywhere}.ing b{font-size:14px}.ing>span:not(.noimg){color:var(--mute);margin-top:1px}
+.pick .ing{padding-bottom:9px;border:3px solid transparent}.pick .ing>span{color:var(--ink)!important;font-weight:600}.pick .ing.on{border-color:var(--blue)}.pick .ing.on::before{content:"✓";position:absolute;z-index:1;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}.steps li{counter-increment:s;background:var(--card);border-radius:18px;padding:13px 14px 13px 52px;margin-bottom:8px;position:relative;line-height:1.45}
+.steps li::before{content:counter(s);position:absolute;left:13px;top:12px;width:27px;height:27px;border-radius:50%;background:var(--blue);color:#fff;font-weight:750;font-size:14px;display:grid;place-items:center}
+.spics{display:flex;gap:6px;margin-top:9px}.spics img{width:46px;height:46px;border-radius:12px;object-fit:cover}
+.check.shop{border-top:1px solid var(--line);margin:0;padding:8px 0}.check.shop:first-child{border-top:0}.check.shop img{width:48px;height:48px;border-radius:13px;object-fit:cover;flex:none}.check.shop small{display:block;color:var(--mute);font-size:13px}.check.shop:has(:checked) img{opacity:.4}.check.shop:has(:checked) .grow{opacity:.5;text-decoration:line-through}
+.collage{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:26px;overflow:hidden}.collage img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.collage.n3 img:first-child{grid-column:1/-1;aspect-ratio:8/3}
 </style>
 </head>
 <body>
@@ -304,6 +323,7 @@ label.check{min-height:44px;cursor:pointer}
 <script src="store.js"></script>
 <script src="coach.js"></script>
 <script src="food.js"></script>
+<script src="credits.js"></script>
 <script src="cook.js"></script>
 <script src="train.js"></script>
 <script src="backup.js"></script>
