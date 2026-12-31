@@ -53,7 +53,7 @@ const forMe=p=>{const ep=EP;return new Promise((res,rej)=>p.then(v=>{if(ep===EP)
 const wholeWater=v=>{v=Math.round(+v);return v>=1?Math.min(20,v):8};
 const loadSet=v=>{S.goals={...DEF,...(v.goals||{})};S.goals.water=wholeWater(S.goals.water);S.prof=v.prof||{};S.prog=v.prog||null};
 const LIBKEYS=['routines','custom','favs','foods','recipes','gyms','habits'];
-const loadLib=v=>{for(const k of LIBKEYS)S[k]=v[k]||[];S.ex=v.ex||{};S.curGym=v.curGym||null;S.tprog=v.tprog||null;
+const loadLib=v=>{for(const k of LIBKEYS)S[k]=v[k]||[];S.ex=v.ex||{};S.cook=isObj(v.cook)?v.cook:{};S.curGym=v.curGym||null;S.tprog=v.tprog||null;
   if(!S.gyms.length){S.gyms=[{id:'g1',name:'My gym',eq:['barbell','dumbbell','cable','machine','smith','pullup','bench'],seed:1}];S.curGym='g1'}};
 function hydrate(){
   loadSet(clone((REC.settings||{}).v)||{});loadLib(clone((REC.lib||{}).v)||{});
@@ -64,7 +64,7 @@ function hydrate(){
 function bodyOf(id){
   if(id==='now')return NOW;
   if(id==='settings')return{goals:S.goals,prof:S.prof,prog:S.prog};
-  if(id==='lib'){const o={ex:S.ex,tprog:S.tprog,curGym:S.curGym};for(const k of LIBKEYS)o[k]=S[k];o.gyms=S.gyms.filter(g=>!g.seed);if(!o.gyms.some(g=>g.id===o.curGym))o.curGym=null;return o}
+  if(id==='lib'){const o={cook:S.cook||{},ex:S.ex,tprog:S.tprog,curGym:S.curGym};for(const k of LIBKEYS)o[k]=S[k];o.gyms=S.gyms.filter(g=>!g.seed);if(!o.gyms.some(g=>g.id===o.curGym))o.curGym=null;return o}
   const k=id.slice(2),d=S.days[k]||{};
   if(k===today()&&Object.keys(d).length){const t=dayTargets(k);d.tg={kcal:t.kcal,p:t.p,c:t.c,f:t.f}}
   return d;

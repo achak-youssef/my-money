@@ -2,7 +2,7 @@
 let ringMode='left',ebMode='exp';
 function loadPrefs(){ringMode=pget('ring')||'left';ebMode=pget('eb')||'exp';restLen=clamp(Math.round(+pget('rest'))||90,15,600)}
 /* everything a person has open, loaded together when their log opens */
-function loadPerson(){conv++;chatBusy=false;chat=pget('chat')||[];draft=pget('draft')||null;finishing=false;draftWarned=false;restEnd=0;PS=null;TP=null;GE=null;RS=null;RELOG=[];loadPrefs()}
+function loadPerson(){conv++;chatBusy=false;chat=pget('chat')||[];draft=pget('draft')||null;finishing=false;draftWarned=false;restEnd=0;PS=null;TP=null;GE=null;RS=null;RELOG=[];CD=null;CR=null;HAVE=[];IDEAS=null;loadPrefs()}
 const METRICS=[['waist','Waist','cm'],['chest','Chest','cm'],['arm','Arm','cm'],['thigh','Thigh','cm'],['hips','Hips','cm'],['neck','Neck','cm'],['bf','Body fat','%']];
 
 const backupDue=()=>tab==='dash'&&Object.keys(S.days).length>2&&Date.now()-(pget('lastBackup')||0)>7*864e5;
@@ -20,7 +20,7 @@ function addSheet(){const q=(a,i,l,x='')=>`<button data-act="${a}" ${x}>${ICON[i
   const cam=canPhoto||ALONE?[[canPhoto?'mealCam':'aiSetup','Snap a meal'],['machineCam','Snap a machine']]:[[ai==='ok'?'describe':'manual',ai==='ok'?'Describe a meal':'Add a meal'],['pickEx','Log an exercise']];
   if(draft||tab==='train')cam.reverse();
   return`${shead(day===today()?'Log':'Log for '+fmtDay(day))}<div class="addbig">${cam.map(([a,l])=>`<button class="pri" data-act="${a}">${/machine|pick/.test(a)?ICON.db:ICON.cam}${l}</button>`).join('')}</div>
-  <h2>Food</h2><div class="quick" style="grid-template-columns:repeat(3,minmax(0,1fr))">${q('search','search','Search')}${canPhoto?q('barcode','bar','Barcode')+q('labelCam','label','Label')+q('mealLib','img','From photos'):''}${ai==='ok'?q('describe','pen','Describe'):''}${q('manual','plus','Quick add')}</div>
+  <h2>Food</h2><div class="quick" style="grid-template-columns:repeat(3,minmax(0,1fr))">${q('search','search','Search')}${canPhoto?q('barcode','bar','Barcode')+q('labelCam','label','Label')+q('mealLib','img','From photos'):''}${ai==='ok'?q('describe','pen','Describe'):''}${q('manual','plus','Quick add')}${q('goCook','flame','What to cook')}</div>
   <h2>Body and training</h2><div class="quick" style="grid-template-columns:repeat(3,minmax(0,1fr))">${q('logWeight','scale','Weigh in')}${q('pickEx','list','Exercise')}${q('coach','chat','Ask coach')}</div>`}
 ACT.coach=()=>{closeSheet();tab='strategy';render();$('#coachH')?.scrollIntoView();$('#askIn')?.focus({preventScroll:true})};
 ACT.toToday=()=>{day=today();render()};
@@ -44,6 +44,7 @@ VIEW.dash=function(){
     <div>${hm('Protein',t.p,tg.p)}${hm('Carbs',t.c,tg.c)}${hm('Fat',t.f,tg.f)}</div></div>
    <div class="hweek">${wv.map(x=>`<button class="${x.d===k?'sel':''}" data-act="pickDay" data-k="${x.d}" ${x.d>today()?'disabled':''} aria-label="${esc(fmtDay(x.d))}"><span class="col">${x.tg?`<em style="bottom:${x.tg/mx*100}%"></em>`:''}<i style="height:${x.i/mx*100}%"></i></span>${esc(parseDk(x.d).toLocaleDateString(undefined,{weekday:'narrow'}))}</button>`).join('')}</div>
   </div>
+  ${k===today()?cookCard(cookK()):''}
   ${ci&&(ci.due||ci.early)?`<div class="card row" style="margin-top:12px"><div class="grow"><b>${ci.due?'Your weekly check-in is ready':'Check-in available early'}</b><div class="small mute">New targets from your latest expenditure and trend.</div></div><button class="pri" data-act="checkin">Check in</button></div>`:''}
   ${!S.prog?`<div class="card row" style="margin-top:12px"><div class="grow"><b>Turn on coaching</b><div class="small mute">Weekly adjusted calories from your real expenditure.</div></div><button class="pri" data-act="progSetup">Set up</button></div>`:''}
   <div class="grid2" style="margin-top:12px">

@@ -17,7 +17,7 @@ function checkBackup(o){
     if(id==='now'||!DOCID.test(id)||!isObj(d))bad('it has an unknown record');
     if(id==='settings'){if(d.goals!=null&&(!isObj(d.goals)||Object.values(d.goals).some(v=>!n(v))))bad('the goals are damaged');
       if(d.prof!=null&&!isObj(d.prof))bad('the profile is damaged');if(d.prog!=null&&(!isObj(d.prog)||!isObj(d.prog.start)||!n(d.prog.kcal)))bad('the nutrition program is damaged')}
-    else if(id==='lib'){for(const k of LIBKEYS)arr(d[k],k+' are damaged');if(d.ex!=null&&!isObj(d.ex))bad('the exercises are damaged');if(d.tprog!=null&&(!isObj(d.tprog)||!Array.isArray(d.tprog.days)||!d.tprog.days.length))bad('the training program is damaged')}
+    else if(id==='lib'){for(const k of LIBKEYS)arr(d[k],k+' are damaged');if(d.ex!=null&&!isObj(d.ex))bad('the exercises are damaged');if(d.cook!=null&&(!isObj(d.cook)||['no','av'].some(k=>d.cook[k]!=null&&!Array.isArray(d.cook[k]))))bad('the recipe choices are damaged');if(d.tprog!=null&&(!isObj(d.tprog)||!Array.isArray(d.tprog.days)||!d.tprog.days.length))bad('the training program is damaged')}
     else{arr(d.meals,'meals are damaged in '+id);arr(d.workouts,'workouts are damaged in '+id);arr(d.photos,'photos are damaged in '+id);
       if(!n(d.weight)||!n(d.water)||!n(d.steps))bad('a number is damaged in '+id);
       for(const m of d.meals||[]){if(!isObj(m)||!m.id||typeof m.name!=='string'||!n(m.t)||m.t==null)bad('a meal is damaged in '+id);arr(m.items,'a meal is damaged in '+id);
