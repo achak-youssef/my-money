@@ -1,5 +1,5 @@
 /* keeps the whole app on the phone so it opens with no signal; a new version is picked up on the next open */
-const C='lf-f9104dd7ca',F=['./','index.html','core.js','local.js','calc.js','store.js','coach.js','food.js','train.js','backup.js','app.js','icon-180.png','icon-512.png','manifest.webmanifest'];
+const C='lf-3ab8bcae2b',F=['./','index.html','core.js','local.js','calc.js','store.js','coach.js','food.js','train.js','backup.js','app.js','icon-180.png','icon-512.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('lf-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

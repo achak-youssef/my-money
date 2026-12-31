@@ -163,7 +163,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover(
 /* ----- boot ----- */
 async function start(h){
   await bootLocal();PEOPLE=LS.get('lf2.people')||PEOPLE;
-  if(ALONE&&'serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1'&&ALONE)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(ALONE&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const t0=Date.now(),had=navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<15000&&!sheetOpen()&&!draft)location.reload()})}   // new version: use it right away unless something is open
+  
   if(ALONE&&navigator.standalone===false&&!PEOPLE.list.length&&!LS.get('lf2.tabok')){GATE='install';render();return}
   boot(h)}
 function boot(h){

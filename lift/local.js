@@ -25,20 +25,40 @@ async function photosIn(o){const ids=[...new Set(JSON.stringify(o).match(/"ph":"
   for(const id of ids){const v=await idbDo('photos',0,s=>s.get(id)).catch(()=>null);if(v)out[id]=await toData(new Blob([v.b],{type:v.t}))}return out}
 
 /* ----- optional Google Gemini, with the owner's own free key ----- */
-const GEM=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite'];
+/* quick models first: on the free plan the bigger ones are often overloaded and can hang for minutes */
+const GEM=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash','gemini-3.8-flash'];
+let GEMWAIT=20000,GEMALL=60000;
+const GEMURL='https://generativelanguage.googleapis.com/v1beta/models';
+/* a request that always ends: {status, body} or {slow:true} when time runs out */
+async function timed(url,opts,ms,outer){
+  const c=new AbortController(),stop=()=>c.abort();let slow=false;const t=setTimeout(()=>{slow=true;c.abort()},ms);
+  if(outer){if(outer.aborted)c.abort();outer.addEventListener('abort',stop)}
+  try{const r=await fetch(url,{...opts,signal:c.signal});return{ok:r.ok,status:r.status,body:JSON.parse(await r.text()||'{}')}}
+  catch(e){if(slow)return{slow:true};if(e instanceof SyntaxError)return{ok:false,status:502,body:{}};
+    throw{message:navigator.onLine===false?'You’re offline. Log it by hand; everything still saves.':'Couldn’t reach Google. Log it by hand for now.'}}
+  finally{clearTimeout(t);if(outer)outer.removeEventListener('abort',stop)}
+}
+const badKey=r=>r.status===401||r.status===403||(r.status===400&&/key/i.test(String(((r.body||{}).error||{}).message||'')));
+/* checks the key without asking a model anything, so it answers in about a second */
+async function checkKey(key){
+  const r=await timed(GEMURL+'?pageSize=1',{headers:{'x-goog-api-key':key}},15000);
+  if(r.slow)throw{message:'Google didn’t answer in 15 seconds. Check your connection and try again.'};
+  if(badKey(r))throw{message:'Google refused this key. Copy it again, whole, and paste it here.'};
+  if(!r.ok&&r.status!==429)throw{message:'Google couldn’t check the key ('+r.status+'). Try again in a minute.'};
+}
 const AIKEY='lf2.aikey';
 async function gem(key,input,o={}){
   const msgs=Array.isArray(input)?input:[{role:'user',content:input}],contents=msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
   for(const b of o.images||[])contents[contents.length-1].parts.unshift({inlineData:{mimeType:b.type||'image/jpeg',data:(await toData(b)).split(',')[1]}});
-  let err={message:'Google didn’t answer. Try again in a moment.'};
+  let err={message:'Google’s free service is busy right now. Try again, or log it by hand.'};const t0=Date.now();
   for(const m of GEM){
-    let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:o.signal,headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents,...(o.json?{generationConfig:{responseMimeType:'application/json'}}:{})})})}
-    catch(e){throw{message:navigator.onLine===false?'You’re offline. Log it by hand; everything still saves.':'Couldn’t reach Google. Log it by hand for now.'}}
-    if(r.ok){const j=await r.json().catch(()=>null),t=(((j||{}).candidates||[])[0]||{}).content;const text=((t&&t.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(text)return text;err={message:'Google sent an empty answer. Try again.'};continue}
-    const b=await r.json().catch(()=>({})),msg=String((b.error||{}).message||'');
-    if(r.status===401||r.status===403||(r.status===400&&/key/i.test(msg)))throw{code:'key',message:'Google refused the key. Check it in More, then Photo recognition.'};
-    err=r.status===429?{code:'rate_limited'}:{message:'Google couldn’t do that ('+r.status+'). Try again, or log it by hand.'};
-    if(r.status===400)throw err;                      // other models would refuse it too
+    const left=GEMALL-(Date.now()-t0);if(left<1000)break;
+    const r=await timed(`${GEMURL}/${m}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents,...(o.json?{generationConfig:{responseMimeType:'application/json'}}:{})})},Math.min(GEMWAIT,left),o.signal);
+    if(r.slow)continue;
+    if(r.ok){const t=((r.body.candidates||[])[0]||{}).content,text=((t&&t.parts)||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();if(text)return text;continue}
+    if(badKey(r))throw{code:'key',message:'Google refused the key. Check it in More, then Photo recognition.'};
+    if(r.status===429)err={code:'rate_limited'};
+    if(r.status===400)throw{message:'Google couldn’t read that. Try another photo, or log it by hand.'};
   }
   throw err;
 }
@@ -50,6 +70,6 @@ function aiSheet(){const on=!!LS.get(AIKEY);return`${shead('Photo recognition')}
   <div class="note">Costs nothing while billing stays off for that Google project, so don’t turn billing on. On the free plan Google may use what you send, photos included, to improve its products. The key stays on this phone and isn’t in backups.</div>
   <div class="act">${on?'<button class="btn flat danger" data-act="aiOff">Remove key</button><button class="pri" data-act="close">Done</button>':'<button class="btn flat" data-act="close">Not now</button><button class="pri" data-act="aiOn">Turn on</button>'}</div>`}
 ACT.aiSetup=()=>sheet(aiSheet);
-ACT.aiOn=async b=>{const k=($('#aiKey').value||'').trim();if(k.length<20){toast('Paste the whole key');return}b.disabled=true;b.textContent='Checking…';
-  try{await gem(k,'Reply with OK');LS.set(AIKEY,k);await initAI();closeSheet();render();toast('Photo recognition is on')}catch(e){b.disabled=false;b.textContent='Turn on';toast(aiErr(e))}};
+ACT.aiOn=async b=>{const k=($('#aiKey').value||'').trim();if(k.length<20||/\s/.test(k)){toast('Paste the whole key');return}b.disabled=true;b.textContent='Checking…';
+  try{await checkKey(k);LS.set(AIKEY,k);await initAI();closeSheet();render();toast('Photo recognition is on')}catch(e){b.disabled=false;b.textContent='Turn on';toast(aiErr(e))}};
 ACT.aiOff=b=>twoTap(b,'Tap again',async()=>{LS.set(AIKEY,null);SM=null;canPhoto=canSearch=false;await initAI();closeSheet();render()});
