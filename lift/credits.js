@@ -61,30 +61,6 @@ const CREDITS={
 "Public domain",
 "https://commons.wikimedia.org/wiki/File:Oatmeal_(1).jpg"
 ],
-"m1": [
-"Moroccan food-Chicken tagine with preserved lemons and olives-02",
-"Foodista",
-"CC BY 2.0",
-"https://commons.wikimedia.org/wiki/File:Moroccan_food-Chicken_tagine_with_preserved_lemons_and_olives-02.jpg"
-],
-"m2": [
-"Tajine de boulettes de viande hachée aux oeufs",
-"Fatima zahra Charif Khalifi",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Tajine_de_boulettes_de_viande_hach%C3%A9e_aux_oeufs.jpg"
-],
-"m3": [
-"Moroccan couscous with chicken chickpeas and vegetables in a large dish",
-"الحمازي",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Moroccan_couscous_with_chicken_chickpeas_and_vegetables_in_a_large_dish.jpg"
-],
-"m4": [
-"Tajine marocain avec pomme de terre",
-"Medelbaz",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Tajine_marocain_avec_pomme_de_terre.jpg"
-],
 "m5": [
 "Etli kuru fasulye",
 "E4024",
@@ -97,12 +73,6 @@ const CREDITS={
 "CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:Plat_lintiles.JPG"
 ],
-"m7": [
-"Marokańska Harira z dodatkami",
-"AxlsPacific",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Maroka%C5%84ska_Harira_z_dodatkami.jpg"
-],
 "m8": [
 "Sardinhas assadas",
 "Duarte Briz",
@@ -114,12 +84,6 @@ const CREDITS={
 "HaJunkiyada",
 "CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Moroccan_style_fish_balls_for_Shabbat.jpg"
-],
-"m10": [
-"ERrfisa",
-"مصطفى ملو",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:ERrfisa.jpg"
 ],
 "m11": [
 "Şiş köfte (with tomato sauce)",
@@ -138,18 +102,6 @@ const CREDITS={
 "Vauia Rex",
 "CC0",
 "https://commons.wikimedia.org/wiki/File:Chicken_leg_quarter_20260412_145303.jpg"
-],
-"m14": [
-"Tajine marocain",
-"Bawdeep2010",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Tajine_marocain.jpg"
-],
-"m15": [
-"Tajine de poisson Marocain",
-"Jobsdev",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Tajine_de_poisson_Marocain.jpg"
 ],
 "m16": [
 "Spaghetti bolognese at Allun Grilli",
@@ -199,23 +151,11 @@ const CREDITS={
 "CC BY-SA 2.0",
 "https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg"
 ],
-"m25": [
-"Seffa (Maroc)",
-"Indiana Younes",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Seffa_(Maroc).jpg"
-],
 "m26": [
 "Chiken Steaks in Pakistan",
 "FarhanTahir90",
 "CC BY 3.0",
 "https://commons.wikimedia.org/wiki/File:Chiken_Steaks_in_Pakistan.jpg"
-],
-"m27": [
-"Bean soup with tomatoes and red peppers",
-"Gillgaramond",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Bean_soup_with_tomatoes_and_red_peppers.jpeg"
 ],
 "m28": [
 "Fried sole",
@@ -240,12 +180,6 @@ const CREDITS={
 "mostafa zerig",
 "CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Pain_fourr%C3%A9.jpg"
-],
-"m32": [
-"Etli taze fasulye",
-"E4024",
-"CC BY-SA 4.0",
-"https://commons.wikimedia.org/wiki/File:Etli_taze_fasulye.jpg"
 ],
 "m33": [
 "Un burger maison (décembre 2020)",
@@ -618,5 +552,23 @@ const CREDITS={
 "Ivar Leidus",
 "CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:Garlic_bulbs_and_cloves.jpg"
+],
+"m35": [
+"Pesto Chicken and Grilled Zucchini",
+"Infrogmation of New Orleans",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Pesto_Chicken_and_Grilled_Zucchini.jpg"
+],
+"m36": [
+"DSC 7112 A plate of grilled chicken Caesar salad on a table set for dinner with glasses of red wine and soft candlelight in the background",
+"PattayaPatrol",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:DSC_7112_A_plate_of_grilled_chicken_Caesar_salad_on_a_table_set_for_dinner_with_glasses_of_red_wine_and_soft_candlelight_in_the_background.jpg"
+],
+"m37": [
+"Flickr pointnshoot 642959103--Patty melt",
+"pointnshoot from Oakland, California, USA",
+"CC BY 2.0",
+"https://commons.wikimedia.org/wiki/File:Flickr_pointnshoot_642959103--Patty_melt.jpg"
 ]
 };
